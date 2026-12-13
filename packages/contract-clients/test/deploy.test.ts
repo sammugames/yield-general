@@ -363,4 +363,23 @@ describe('deployVaultContract', () => {
     ).rejects.toThrow(VaultClientError);
     expect(server.sent).toHaveLength(1);
   });
+
+  it('forwards constructorArgs when initializing atomically at creation', async () => {
+    const server = new StubServer({
+      retvals: [
+        xdr.ScVal.scvBytes(WASM_HASH),
+        nativeToScVal(CONTRACT, { type: 'address' }),
+      ],
+    });
+
+    const args = [nativeToScVal(DEPLOYER.publicKey(), { type: 'address' })];
+    const result = await deployVaultContract({
+      ...context(server),
+      wasm: Buffer.alloc(64, 1),
+      constructorArgs: args,
+    });
+
+    expect(result.contractId).toBe(CONTRACT);
+    expect(server.sent).toHaveLength(2);
+  });
 });
